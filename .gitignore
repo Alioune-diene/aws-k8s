@@ -1,0 +1,31 @@
+# State file and backups
+*.tfstate
+*.tfstate.*
+
+# Local cache files for Terraform
+.terraform/
+
+# Variable values files
+*.tfvars
+*.tfvars.json
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Cluster credentials and configuration files
+*kubeconfig*
+.kube/
+
+# Ignore all .env files, but keep the shareable example
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.pem
+*.key
+
+# Python artifacts
+__pycache__/
+.venv/
