@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars (gitignored) and fill in your own values.
+bucket_name = "aws-k8s-warmup-<yourname>-<random>"
