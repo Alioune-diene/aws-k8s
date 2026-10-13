@@ -4,7 +4,14 @@ variable "region" {
   default     = "eu-north-1"
 }
 
-variable "bucket_name" {
-  description = "Globally unique S3 bucket name (3–63 chars, lowercase letters, digits, dots, hyphens)"
+variable "cluster_name" {
+  description = "Name of the EKS cluster."
   type        = string
+  default     = "aws-k8s"
+}
+
+variable "vpc_cidr" {
+  description = "CIDR block for the VPC."
+  type        = string
+  default     = "10.0.0.0/16"
 }
