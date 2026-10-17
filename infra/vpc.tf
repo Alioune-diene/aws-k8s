@@ -19,10 +19,10 @@ locals {
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "6.7.3"
-  # Name to be used on all the resources as identifier
+  # Reuse the cluster name as prefix so all network resources are recognisable as this project's.
   name = var.cluster_name
 
-  # The IPV4 CIDR block for the VPC.
+  # Private range from a variable; subnets are derived from it (see locals) so they always fit.
   cidr = var.vpc_cidr
 
   azs = local.azs
@@ -34,11 +34,13 @@ module "vpc" {
   enable_nat_gateway = false
   # true: no NAT so we need public IP to reach EKS API/ECR, or they fail to join
   map_public_ip_on_launch = true
-  # Set to true to enable DNS hostnames and DNS support in the VPC. This is required for EKS clusters.
+  # EKS nodes register with their private DNS names and resolve the private API endpoint,
+  # so both DNS settings must be on (already the defaults; explicit so they can't silently change).
   enable_dns_hostnames = true
   enable_dns_support   = true
 
-  # Tags
+  # Tells Kubernetes which subnets to use for internet-facing load balancers
+  # (Service type=LoadBalancer in Phase 4); without it the Service stays <pending>.
   public_subnet_tags = {
     "kubernetes.io/role/elb" = "1"
   }
