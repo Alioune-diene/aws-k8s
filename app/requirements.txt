@@ -1,0 +1,6 @@
+# FasAPI
+fastapi==0.162.0
+# uvicorn
+uvicorn==0.54.0
+# Prometheus client
+prometheus-client==0.26.0
