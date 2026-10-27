@@ -71,9 +71,10 @@ module "eks" {
     default = {
       # Amazon Linux 2023 EKS-optimized image (default and recommended since K8s 1.30).
       ami_type = "AL2023_x86_64_STANDARD"
-      # t3.medium (2 vCPU, 4 GiB, max 17 pods): t3.small (2 GiB, 11 pods) is too small for
-      # kube-prometheus-stack + system pods in Phase 5.
-      instance_types = ["t3.medium"]
+      # c7i-flex.large (2 vCPU, 4 GiB, max 29 pods): the Free Plan only allows free-tier-eligible
+      # types (t3.medium was refused by RunInstances), and t3.small (2 GiB, 11 pods) is too small
+      # for kube-prometheus-stack + system pods in Phase 5.
+      instance_types = ["c7i-flex.large"]
       # 2 nodes (one per AZ) for the demo; max 3 leaves room for a rolling node update.
       min_size     = 1
       max_size     = 3
