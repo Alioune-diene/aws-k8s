@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "aws-k8s-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Which pods this Deployment owns; must match the pod template labels below.
+  selector:
+    matchLabels:
+      {{- include "aws-k8s-app.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "aws-k8s-app.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: app
+          # required: fail at render time instead of deploying an image named ":0.1.0".
+          image: "{{ required "image.repository is required (ECR URL from terraform output)" .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            # Named so the Service and the probes refer to "http", not to a number.
+            - name: http
+              containerPort: 8000
+          {{- if .Values.appVersionEnv }}
+          env:
+            - name: APP_VERSION
+              value: {{ .Values.appVersionEnv | quote }}
+          {{- end }}
+          # Not answering -> container restarted.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          # Not answering -> pod removed from the Service (no traffic), not restarted.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          # Same guarantees as the Dockerfile's USER, but enforced by Kubernetes.
+          securityContext:
+            runAsNonRoot: true
+            # Numeric uid of the Dockerfile's "app" user: with a user *name* only, the kubelet
+            # cannot prove it isn't root and refuses to start the container (runAsNonRoot).
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

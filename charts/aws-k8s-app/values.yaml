@@ -1,0 +1,12 @@
+replicaCount: 2
+image:
+  repository: ""    # deliberately empty: set at install from terraform output (keeps the account ID out of Git)
+  tag: ""
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits:   { memory: 128Mi }
+appVersionEnv: ""  # Optional APP_VERSION override; empty -> the image default

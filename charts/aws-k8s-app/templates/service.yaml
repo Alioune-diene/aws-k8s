@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "aws-k8s-app.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      # The container port's name, so this keeps working if the number changes.
+      targetPort: http
+  # Sends traffic to every pod carrying these labels (the Deployment's pods).
+  selector:
+    {{- include "aws-k8s-app.selectorLabels" . | nindent 4 }}
