@@ -6,6 +6,9 @@ image:
 service:
   type: ClusterIP
   port: 80
+  annotations: {}                  # e.g. NLB type, set at install
+  loadBalancerSourceRanges: []     # CIDRs allowed to reach the LB (my IP), set at install
+
 resources:
   requests: { cpu: 50m, memory: 64Mi }
   limits:   { memory: 128Mi }
