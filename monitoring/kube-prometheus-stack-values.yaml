@@ -1,0 +1,57 @@
+# Overrides for prometheus-community/kube-prometheus-stack, pinned at install:
+#   helm upgrade --install kps prometheus-community/kube-prometheus-stack --version 94.2.0 \
+#     -n monitoring --create-namespace -f monitoring/kube-prometheus-stack-values.yaml
+# Only what differs from the chart's defaults (helm show values ... > defaults.yaml to compare).
+
+# EKS hides the control plane (etcd, scheduler, controller-manager) and kube-proxy only
+# listens on localhost: their targets would always be DOWN and fire useless alerts.
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# Same reason for the built-in alert rules on those components (and no Windows nodes).
+defaultRules:
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false
+    windows: false
+
+prometheus:
+  prometheusSpec:
+    # false = pick up EVERY ServiceMonitor / PrometheusRule in the cluster, not only those
+    # labelled release=kps. Without this my app's ServiceMonitor is silently ignored.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    # Short history is enough for a demo; with no storageSpec, data lives in an emptyDir
+    # (lost on restart/destroy): no EBS volume, no EBS CSI driver, nothing left behind.
+    retention: 6h
+    resources:
+      requests: { cpu: 200m, memory: 400Mi }
+      limits: { memory: 1Gi }
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { memory: 128Mi }
+
+grafana:
+  # No adminPassword here: the chart generates a random one into a Secret, so no password
+  # ever lands in Git. Read it with kubectl (see STUDY_NOTES).
+  # ClusterIP + kubectl port-forward: no second load balancer to pay for, nothing exposed.
+  service:
+    type: ClusterIP
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 256Mi }
+  # The sidecar (on by default) loads dashboards from ConfigMaps labelled grafana_dashboard=1,
+  # which is how my own dashboard will survive destroy/rebuild (5b).
