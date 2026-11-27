@@ -1,0 +1,19 @@
+{{- if .Values.serviceMonitor.enabled }}
+# Tells the Prometheus Operator to scrape my Service: it selects the Service by labels,
+# like the Service selects the pods.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "aws-k8s-app.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "aws-k8s-app.selectorLabels" . | nindent 6 }}
+  endpoints:
+    # The Service port's name, as in the Deployment and the Service.
+    - port: http
+      path: /metrics
+      interval: {{ .Values.serviceMonitor.interval }}
+{{- end }}

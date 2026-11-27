@@ -1,0 +1,29 @@
+{{- if .Values.prometheusRule.enabled }}
+# Alert rules loaded into Prometheus by the Operator; firing alerts are sent to Alertmanager.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "aws-k8s-app.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: {{ .Release.Name }}.rules
+      rules:
+        # Share of user requests answered with a 5xx. Probes and scrapes are excluded:
+        # they always succeed and would dilute the ratio. job = the Service name.
+        - alert: AppHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", job="{{ .Release.Name }}", status=~"5..", path!~"/healthz|/metrics"}[1m]))
+              /
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", job="{{ .Release.Name }}", path!~"/healthz|/metrics"}[1m]))
+              > {{ .Values.prometheusRule.errorRateThreshold }}
+          # Must stay true for 1 minute: a single failed request doesn't page anyone.
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            # {{ "{{ ... }}" }} prints Prometheus's own template syntax untouched, so Helm doesn't try to evaluate it.
+            summary: "High error rate on {{ .Release.Name }}"
+            description: "{{ "{{ $value | humanizePercentage }}" }} of requests to {{ .Release.Name }} failed over the last minute."
+{{- end }}

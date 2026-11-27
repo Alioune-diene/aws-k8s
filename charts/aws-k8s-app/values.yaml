@@ -8,8 +8,13 @@ service:
   port: 80
   annotations: {}                  # e.g. NLB type, set at install
   loadBalancerSourceRanges: []     # CIDRs allowed to reach the LB (my IP), set at install
-
 resources:
   requests: { cpu: 50m, memory: 64Mi }
   limits:   { memory: 128Mi }
+serviceMonitor:
+  enabled: false
+  interval: 30s                    # how often Prometheus scrapes /metrics
+prometheusRule:
+  enabled: false
+  errorRateThreshold: 0.05         # alert above 5% of user requests failing
 appVersionEnv: ""  # Optional APP_VERSION override; empty -> the image default

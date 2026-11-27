@@ -4,5 +4,5 @@ name: aws-k8s-app
 description: A Helm chart for a aws-kubernetes app
 
 type: application
-version: 0.2.0
-appVersion: "0.1.0"
+version: 0.3.0
+appVersion: "0.3.0"
