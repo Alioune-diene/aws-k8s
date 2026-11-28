@@ -50,8 +50,9 @@ grafana:
   # ClusterIP + kubectl port-forward: no second load balancer to pay for, nothing exposed.
   service:
     type: ClusterIP
+  # 256Mi was OOMKilled at startup (Grafana 13 + ~30 built-in dashboards): measured, not guessed.
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { memory: 256Mi }
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 512Mi }
   # The sidecar (on by default) loads dashboards from ConfigMaps labelled grafana_dashboard=1,
   # which is how my own dashboard will survive destroy/rebuild (5b).
