@@ -1,0 +1,21 @@
+# Values for running the chart on the EKS cluster (used by `make app`).
+# The chart's values.yaml stays a neutral default (ClusterIP, no monitoring objects);
+# this file says how *this* environment wants it. Two values are only known at deploy
+# time, so the Makefile passes them with --set:
+#   image.repository                  <- terraform output ecr_repository_url
+#   service.loadBalancerSourceRanges  <- my_ip_cidr from infra/terraform.tfvars
+# image.tag is left empty: the chart falls back to Chart.yaml appVersion, the same
+# version the Makefile builds and pushes.
+
+service:
+  # Public NLB created by the in-tree AWS cloud controller (not by Terraform), so it
+  # must be deleted with `helm uninstall` BEFORE `terraform destroy` (make down does it).
+  type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+
+serviceMonitor:
+  enabled: true
+
+prometheusRule:
+  enabled: true
